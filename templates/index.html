@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Failure Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-predict {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 40px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .result-card {
+            display: none;
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 15px;
+        }
+        .loading {
+            display: none;
+        }
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="main-container p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-5">
+                        <h1 class="display-4 fw-bold text-primary mb-3">
+                            <i class="fas fa-cogs me-3"></i>Machine Failure Prediction
+                        </h1>
+                        <p class="lead text-muted">Enter machine parameters to predict potential failures</p>
+                    </div>
+
+                    <!-- Prediction Form -->
+                    <form id="predictionForm">
+                        <div class="row g-4">
+                            <!-- Footfall -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <label for="footfall" class="form-label fw-bold">Footfall</label>
+                                </div>
+                                <input type="number" class="form-control" id="footfall" name="footfall" 
+                                       placeholder="Enter footfall count" required>
+                            </div>
+
+                            <!-- Temperature Mode -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-thermometer-half"></i>
+                                    </div>
+                                    <label for="tempMode" class="form-label fw-bold">Temperature Mode</label>
+                                </div>
+                                <select class="form-select" id="tempMode" name="tempMode" required>
+                                    <option value="">Select temperature mode</option>
+                                    <option value="0">Mode 0</option>
+                                    <option value="1">Mode 1</option>
+                                    <option value="2">Mode 2</option>
+                                    <option value="3">Mode 3</option>
+                                    <option value="4">Mode 4</option>
+                                    <option value="5">Mode 5</option>
+                                    <option value="6">Mode 6</option>
+                                    <option value="7">Mode 7</option>
+                                </select>
+                            </div>
+
+                            <!-- Air Quality -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-wind"></i>
+                                    </div>
+                                    <label for="AQ" class="form-label fw-bold">Air Quality (AQ)</label>
+                                </div>
+                                <select class="form-select" id="AQ" name="AQ" required>
+                                    <option value="">Select air quality</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                    <option value="7">Level 7</option>
+                                </select>
+                            </div>
+
+                            <!-- USS -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-satellite-dish"></i>
+                                    </div>
+                                    <label for="USS" class="form-label fw-bold">USS</label>
+                                </div>
+                                <select class="form-select" id="USS" name="USS" required>
+                                    <option value="">Select USS level</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                    <option value="7">Level 7</option>
+                                </select>
+                            </div>
+
+                            <!-- CS -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-microchip"></i>
+                                    </div>
+                                    <label for="CS" class="form-label fw-bold">CS</label>
+                                </div>
+                                <select class="form-select" id="CS" name="CS" required>
+                                    <option value="">Select CS level</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                    <option value="7">Level 7</option>
+                                </select>
+                            </div>
+
+                            <!-- VOC -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-smog"></i>
+                                    </div>
+                                    <label for="VOC" class="form-label fw-bold">VOC</label>
+                                </div>
+                                <select class="form-select" id="VOC" name="VOC" required>
+                                    <option value="">Select VOC level</option>
+                                    <option value="0">Level 0</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                </select>
+                            </div>
+
+                            <!-- RP -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                    </div>
+                                    <label for="RP" class="form-label fw-bold">RP</label>
+                                </div>
+                                <input type="number" class="form-control" id="RP" name="RP" 
+                                       placeholder="Enter RP value" required>
+                            </div>
+
+                            <!-- IP -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-network-wired"></i>
+                                    </div>
+                                    <label for="IP" class="form-label fw-bold">IP</label>
+                                </div>
+                                <select class="form-select" id="IP" name="IP" required>
+                                    <option value="">Select IP level</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                </select>
+                            </div>
+
+                            <!-- Temperature -->
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-temperature-high"></i>
+                                    </div>
+                                    <label for="Temperature" class="form-label fw-bold">Temperature</label>
+                                </div>
+                                <select class="form-select" id="Temperature" name="Temperature" required>
+                                    <option value="">Select temperature</option>
+                                    <option value="1">Level 1</option>
+                                    <option value="2">Level 2</option>
+                                    <option value="3">Level 3</option>
+                                    <option value="4">Level 4</option>
+                                    <option value="5">Level 5</option>
+                                    <option value="6">Level 6</option>
+                                    <option value="7">Level 7</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-predict btn-lg text-white">
+                                <span class="loading me-2">
+                                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                </span>
+                                <i class="fas fa-magic me-2"></i>Predict Failure
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Results -->
+                    <div id="resultCard" class="result-card mt-5">
+                        <div class="card-body text-center p-4">
+                            <div id="resultIcon" class="mb-3"></div>
+                            <h3 id="resultTitle" class="mb-3"></h3>
+                            <div id="resultDetails" class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-muted">Confidence</h6>
+                                            <h4 id="confidence" class="text-primary mb-0"></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <h6 class="card-title text-muted">Failure Probability</h6>
+                                            <h4 id="failureProb" class="text-danger mb-0"></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.querySelector('.loading').style.display = 'inline-block';
+            document.querySelector('.btn-predict').disabled = true;
+            
+            // Hide previous results
+            document.getElementById('resultCard').style.display = 'none';
+            
+            // Collect form data
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => data[key] = value);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Display results
+                    displayResults(result);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                // Hide loading
+                document.querySelector('.loading').style.display = 'none';
+                document.querySelector('.btn-predict').disabled = false;
+            }
+        });
+        
+        function displayResults(result) {
+            const resultCard = document.getElementById('resultCard');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const confidence = document.getElementById('confidence');
+            const failureProb = document.getElementById('failureProb');
+            
+            // Set icon and title based on prediction
+            if (result.prediction === 'Machine Failure Detected') {
+                resultIcon.innerHTML = '<i class="fas fa-exclamation-triangle text-danger" style="font-size: 3rem;"></i>';
+                resultTitle.innerHTML = '<span class="text-danger">' + result.prediction + '</span>';
+            } else {
+                resultIcon.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>';
+                resultTitle.innerHTML = '<span class="text-success">' + result.prediction + '</span>';
+            }
+            
+            // Set values
+            confidence.textContent = result.confidence;
+            failureProb.textContent = result.failure_probability;
+            
+            // Show results
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
